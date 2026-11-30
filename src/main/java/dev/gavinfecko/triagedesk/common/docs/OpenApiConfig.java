@@ -1,6 +1,5 @@
 package dev.gavinfecko.triagedesk.common.docs;
 
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import io.swagger.v3.core.jackson.ModelResolver;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.Components;
@@ -28,6 +27,7 @@ import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.PropertyNamingStrategies;
 
 /**
  * The OpenAPI document: metadata, security schemes, the shared {@code ProblemDetail} schema and the
@@ -86,11 +86,15 @@ public class OpenApiConfig {
 
     /**
      * Documents schemas in snake_case to match the wire format. swagger-core introspects models with
-     * its own (Jackson 2) mapper, which does not see {@code spring.jackson.property-naming-strategy}.
+     * its own mapper (Jackson 3 since swagger-core 3.0), which does not see
+     * {@code spring.jackson.property-naming-strategy}.
      */
     @Bean
     ModelResolver snakeCaseModelResolver() {
-        return new ModelResolver(Json.mapper().copy().setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE));
+        return new ModelResolver(Json.mapper()
+                .rebuild()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build());
     }
 
     /**
