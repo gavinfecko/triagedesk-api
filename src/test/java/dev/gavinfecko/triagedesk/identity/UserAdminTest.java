@@ -8,6 +8,7 @@ import dev.gavinfecko.triagedesk.identity.application.UserAdminService;
 import dev.gavinfecko.triagedesk.support.Api;
 import dev.gavinfecko.triagedesk.support.Api.Session;
 import dev.gavinfecko.triagedesk.support.ApiTest;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -111,6 +112,10 @@ class UserAdminTest {
     @Test
     void listFiltersByRoleAndActiveAndIsPaged() {
         UUID agent = api.createUser(Role.AGENT);
+        // Test users share one created_at, so make this one the newest or it can land past page 0.
+        jdbc.sql("update users set created_at = ? where id = ?")
+                .params(Timestamp.from(Instant.parse("2100-01-01T00:00:00Z")), agent)
+                .update();
         MvcTestResult page = as(admin, "GET", "/api/v1/users?role=AGENT&active=true&page=0&size=500", null);
         assertThat(page).hasStatusOk();
         assertThat(page).bodyJson().extractingPath("$.page.size").isEqualTo(100);
